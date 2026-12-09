@@ -1,41 +1,71 @@
-﻿ShortCut (HotKey) of tCamView 
+﻿tCamView v2.0.0 — Quick Reference Guide
 
-==============
-PicutureSize Mode
+============================================================
+1. Keyboard Shortcuts
+============================================================
+Keyboard shortcuts are active when the tCamView window has focus.
+
+Picture Size Mode
+-----------------
 Z : Zoom
 X : Stretch
 C : Center
 A : Alt.Stretch
-==============
+
 Window Styles
-N (or Esc) : Normal Border (Resizable)  
-E : Borderless Ellipse (FixedSize)
-R : Borderless Rectangle (FixedSize)
-W : Borderless Rounded Rectangle (FixedSize)
-F : Full Screen
-==============
+-------------
+N (or Esc) : Normal Border
+E : Borderless Ellipse
+R : Borderless Rectangle
+W : Rounded Rectangle
+F : Full Screen (toggle)
+
 Image Flipping
-H : Horizontal Flipping (toggle)
-V : Vertical Flipping (toggle)
-==============
+--------------
+H : Horizontal Flipping (camera only)
+V : Vertical Flipping (camera only)
+
 Opacity Control
-Up Arrow: Opacity Increase
-Down Arrow: Opacity Decrease
-Right Arrow: Opacity 100% (max)
-Left Arrow: Opacity 20% (min)
-==============
-Additional Features
-G (or Ctrl+V) : GetImage From Clipboard
-I (or Ctrl+C) : SetImage To Clipboard
-D : SetImage To Clipboard After 5 Seconds
-S : CopyScreen To Clipboard
-Page Up : CropImage (ZoomIn)
-Page Down : CropImage (ZoomOut)
-Space : Resume To CameraView (From ClipboardView)
-P : Increase the Window Size
-M : Decrease the Window Size
-==============
+---------------
+Up Arrow : Increase Opacity
+Down Arrow : Decrease Opacity
+Right Arrow : Maximum Opacity (100%)
+Left Arrow : Minimum Opacity (20% default)
+
+Clipboard and Capture
+---------------------
+G (or Ctrl+V) : Show Image from Clipboard
+I (or Ctrl+C) : Copy Current Image to Clipboard
+D : Delayed Capture to Clipboard (5s default)
+S : Copy Visible Screen Area to Clipboard
+Space : Resume Camera View
+
+Crop and Window Size
+--------------------
+Page Up : Crop (Zoom In, camera only)
+Page Down : Crop (Zoom Out, camera only)
+P : Increase Window Size
+M : Decrease Window Size
+
 Window Control
+--------------
 T : Always on Top (toggle)
 L : Minimize
 Q : Quit
+
+============================================================
+2. Mouse Controls
+============================================================
+Right-click : Show menu
+Left-drag inside window : Move window (except full screen)
+Drag borderless edge : Resize window
+Shift + drag borderless edge : Resize with aspect ratio preserved
+
+============================================================
+3. Preferences
+============================================================
+Capture Delay           : 3 / 5 / 10 seconds
+Delayed Capture Source  : Camera Image / Screen
+Scaling Quality         : Fast / Moderate / High
+Minimum Opacity         : 10 / 20 / 30%
+Maximum Crop Zoom       : 3x / 5x / 10x

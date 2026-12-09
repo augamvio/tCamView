@@ -1,0 +1,7 @@
+*.exe
+*.log
+*.zip
+*.tmp
+SHA256SUMS.txt
+
+dist/

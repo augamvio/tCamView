@@ -1,0 +1,68 @@
+tCamView is distributed under the GNU General Public License, version 3
+or (at your option) any later version:
+
+    tCamView, a webcam viewer application
+    Copyright (C) 2020–2026 Sung Deuk Kim
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+The full GPL license is available in this directory in the file gpl-3.0.txt.
+See Sections 15–17 for the disclaimer of warranty and limitation of liability.
+
+Complete corresponding source code is available at:
+https://github.com/augamvio/tCamView/releases
+
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE AND ITS
+ACCOMPANYING DOCUMENTATION ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+TO THE EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
+OR IN CONNECTION WITH THE SOFTWARE OR ITS ACCOMPANYING DOCUMENTATION, OR
+THE USE OR OTHER DEALINGS IN EITHER.
+
+
+AI-Assisted Development
+-----------------------
+
+This software and its accompanying documentation were developed
+with the assistance of artificial intelligence (AI) tools.
+
+The software and documentation may contain errors or inaccuracies.
+
+
+Maintenance and Support
+-----------------------
+
+No commitment is made to ongoing maintenance, technical support,
+bug fixes, or future updates.
+
+
+Third-Party Notices
+-------------------
+
+The Windows executable is built with Go.
+See GO-LICENSE.txt and GO-PATENTS.txt for Go's notices.
+The v2 source has no external Go module dependencies.
+
+The optional installer is built using Inno Setup by Jordan Russell
+and Martijn Laan (https://jrsoftware.org/). Inno Setup itself is not
+shipped as a separate application in this package.
+
+The legacy v1.x program used AForge.NET. Its DLLs and legacy license
+files are not included in v2 because they are not used by the v2
+executable.

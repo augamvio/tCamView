@@ -1,80 +1,130 @@
-## tCamView
+# tCamView v2.0.0
 
-tCamView is a simple WebCam viewer software.
-You can display your webcam video on top of the computer screen with the following features.
+**tCamView is a simple webcam viewer designed for educational use.** You can display your webcam video on top of the computer screen while teaching, presenting slides, demonstrating experiments or working with other applications.
 
-![feature1](https://github.com/augamvio/tCamView/raw/main/image1.jpg)  
-![feature2](https://github.com/augamvio/tCamView/raw/main/image2.jpg)  
-![feature3](https://github.com/augamvio/tCamView/raw/main/image3.jpg)  
-![feature4](https://github.com/augamvio/tCamView/raw/main/image4.jpg)  
+[Download (GitHub Releases)](https://github.com/augamvio/tCamView/releases) · [한국어 안내](README_KO.md) · [Keyboard shortcuts](ShortCut.txt)
+
+The following examples illustrate the main features of tCamView.
+
+![tCamView feature example 1](https://github.com/augamvio/tCamView/raw/main/image1.jpg)  
+![tCamView feature example 2](https://github.com/augamvio/tCamView/raw/main/image2.jpg)  
+![tCamView feature example 3](https://github.com/augamvio/tCamView/raw/main/image3.jpg)  
+![tCamView feature example 4](https://github.com/augamvio/tCamView/raw/main/image4.jpg)  
+
+## How to use
+
+Requires Windows 11 (x64). No additional runtime installation is required. Both webcam video and images copied to the clipboard can be displayed.
+
+Choose **one** download:
+
+- **ZIP (no installation):** Extract the entire ZIP to a folder and double-click `tCamView.exe`.
+- **Installer:** Run `tCamView_2.0.0_Setup_x64.exe` and follow the instructions. A desktop shortcut is selected by default for new installations. You can also launch tCamView from the Start menu.
+
+Close all running tCamView windows before installing or updating. If an earlier v1.x version is installed, uninstall it first.
+
+1. Open tCamView and connect a webcam.
+2. **Right-click the video window** to display the menu. Choose your camera under **Video Capture Devices**. If needed, choose a resolution and frame rate / format under **Video Resolutions**.
+3. Drag the window to the desired position. Press **T** to toggle Always on Top; **E**, **R**, or **W** to change the window shape; **N** or **Esc** to return to a normal window.
+4. Press **I** or **Ctrl+C** to copy the current image, then paste it into PowerPoint, Paint or another application. Press **S** to copy the visible screen area instead.
+5. Press **G** or **Ctrl+V** to display an image from the clipboard in tCamView. For example, capture a screen area using **Win+Shift+S** and paste it into tCamView. Press **Space** to resume the camera preview.
+6. Press **Q** to quit. For more shortcuts, see [ShortCut.txt](ShortCut.txt).
+
+![tCamView menu](https://github.com/augamvio/tCamView/raw/main/image5.jpg)  
+
+*v2.0.0: right-click menu and Window Styles submenu.*
 
 ## Features
 
-- 4 PictureSize Modes
-  * Zoom [Z]: Enlarge to fit the window size while maintaining the aspect ratio of the webcam video (aka. Uniform)
-  * Stretch [X]: Enlarge to fill the window size without considering the aspect ratio of the webcam video (aka. Fill)
-  * Center [C]: No resizing. If the window size is changed, the center area of ​​the webcam video is displayed
-  * Alt.Stretch [A]: Enlarge to fill the window size while maintaining the aspect ratio of the webcam video. If the window size is changed, the webcam video content is clipped to fit in the window dimensions. (aka. UniformToFill)
-- 5 Window Styles
-  * Normal Border (Resizable) [N or Esc]
-  * Borderless Ellipse (FixedSize) [E]
-  * Borderless Rectangle (FixedSize) [R]
-  * Borderless Rounded Rectangle (FixedSize) [W]
-  * Full Screen [F]
-- Image Flipping
-  * Horizontal Flipping [H]
-  * Vertical Flipping [V]
-- Opacity Control
-  * Increase the opacity [Up Arrow]
-  * Decrease the opacity [Down Arrow]
-  * Opacity 100% (max) [Right Arrow]
-  * Opacity 20% (min) [Left Arrow]
-- Additional Features regarding the Clipboard
-  * GetImage From Clipboard [G or Ctrl+V]
-  * SetImage To Clipboard [I or Ctrl+C]
-  * SetImage To Clipboard After 5 Seconds [D]
-  * CopyScreen To Clipboard [S]
-  * Resume CameraPreview (From ClipboardView) [Space]
-- Additional Features related to Zoom In/Out
-  * CropImage (ZoomIn) [Page Up]
-  * CropImage (ZoomOut) [Page Down]
-- Additional Features related to Window Size
-  * Increase Window Size [P]
-  * Decrease Window Size [M]
-- Always on Top [T]
-- Minimize [L]
-- Quit [Q]
-- Display multiple webcam videos with multiple instances
-- Move the window with the left mouse button drag
-- Borderless Ellipse/Rectangle/Rounded Rectangle Windows can be resized with [P] and [M].
+The familiar controls from v1.3.7 remain available.
 
-## How to use
-Right-click to display the menu 
-![menu](https://github.com/augamvio/tCamView/raw/main/image5.jpg)  
+### 4 Picture Size Modes
 
-or press the Hotkey (see ![ShortCut.txt](https://github.com/augamvio/tCamView/raw/main/ShortCut.txt) ).
+- **Zoom [Z]:** Fit the video inside the window while preserving its aspect ratio. The entire image is visible.
+- **Stretch [X]:** Fill the window, allowing the aspect ratio to change.
+- **Center [C]:** Display the video without resizing; show its center if the window is smaller.
+- **Alt.Stretch [A]:** Fill the window while preserving the aspect ratio; crop the excess area if necessary.
 
-- Note on camera selection and video resolution selection
-  * Select the camera by right-clicking and selecting the "Video Capture Device" menu.
-  * Select the camera resolution by right-clicking and selecting the "Video Resolution" menu.
-  * Selecting a camera automatically updates supported video resolutions.
-  * The higher the resolution, the more CPU resources are used.
-  
-- Note on Clipboard
-  * Ctrl + C as a hotkey to copy camera image to clipboard
-  * Ctrl + V as a hotkey to display the image saved in the clipboard in the window. At this time, the camera stops.
-  * Space key as a hotkey to restart the camera stopped by Ctrl + V
-  * "SetImage To Clipboard [Ctrl + C]" copies the acquired camera image to the Clipboard, while "CopyScreen To Clipboard [S]" copies the screen displayed in the window area to the Clipboard.
+Picture size modes are managed independently for camera video and clipboard images. Stretch is the default mode when entering clipboard view. When a clipboard image is displayed, the window title includes `clipboard`.
 
-- Note on Window Size
-  * The window size is fixed in the borderless window style, but the size can be changed using the P and M keys.
+### 5 Window Styles
 
-## License
+- Normal Border [N or Esc]
+- Borderless Ellipse [E]
+- Borderless Rectangle [R]
+- Rounded Rectangle [W]
+- Full Screen [F] (toggle)
 
-Copyright © 2020-2021, Sung Deuk Kim  
-All rights reserved.  
-Published under the GNU GPLv3 license. (For details, see license.txt)
+Drag the interior with the left mouse button to move the window (except full screen). Press **P/M** to increase/decrease the window size proportionally. In v2, you can also drag the edge of a borderless window to resize it; hold **Shift** to preserve the starting aspect ratio.
 
-## Credits
+### Image Flipping and Opacity Control
 
-- AForge.NET  http://www.aforgenet.com/  (license: lgpl-3.0.txt, gpl-3.0.txt)
+- **H / V:** Horizontal / vertical flip of the camera video (toggle).
+- **Up / Down Arrow:** Increase / decrease opacity.
+- **Right / Left Arrow:** 100% opacity / minimum opacity (20% by default).
+- **T:** Always on Top (toggle).
+
+### Clipboard and Capture
+
+| Shortcut | Action |
+|---|---|
+| I or Ctrl+C | Copy the current image (original image size, with flips applied only to camera images). |
+| G or Ctrl+V | Display an image from the clipboard in the window. |
+| Space | Resume the camera from clipboard view. |
+| S | Copy the visible screen area from the screen. |
+| D | Delayed capture (5 seconds by default). |
+
+Use **Preferences → Capture delay** to select 3, 5 or 10 seconds, and **Preferences → Delayed capture source** to choose Camera image or Screen. Screen capture copies the actual rectangular screen area, so it may include the background outside a shaped window or overlapping windows. In contrast, camera image capture copies the webcam image at its original resolution, regardless of window shape or size, with image flipping applied.
+
+### Crop / Window Size and Multiple Cameras
+
+- **Page Up / Page Down:** Zoom in/out by cropping the camera image, without resizing the window.
+- **P / M:** Increase/decrease the window size.
+- **L / Q:** Minimize/quit.
+- Launch tCamView again to display another camera in another window. Use different physical cameras; the available number depends on your cameras, drivers and USB bandwidth.
+
+### Image Scaling Quality
+
+Use **Preferences → Scaling quality** to select the image scaling quality.
+
+- **Fast:** Prioritize processing speed.
+- **Moderate (default):** High-quality downscaling.
+- **High:** High-quality upscaling and downscaling.
+
+## What's new in v2.0.0?
+
+- Rebuilt as a single, self-contained Windows x64 application while keeping the familiar operation and keyboard shortcuts.
+- Select supported camera resolutions, frame rates (FPS), and video formats (such as MJPG or YUY2).
+- Resize borderless windows by dragging their edges with the mouse; hold Shift to preserve the aspect ratio.
+- Independent picture size modes for camera video and clipboard images.
+- Selectable image scaling quality (Fast, Moderate, or High).
+- Choose the capture delay (3, 5, or 10 seconds) and capture source (camera image or screen).
+- Save window size, position, and camera settings (resolution, FPS, video format, etc.), with an option to enable or disable automatic saving of settings.
+- Improved multi-camera management and recovery when a camera or driver stops responding.
+
+## Settings and troubleshooting
+
+**Preferences → Save settings on exit** is enabled by default. The first (primary) window controls this shared option. When enabled, the primary saves general settings and each window saves its verified camera mode on normal exit. When disabled, previous settings still load but new user settings are not saved. Resume the camera before quitting to save changes made during clipboard view. **Reset to Defaults** in the primary window applies on next launch.
+
+If a camera is missing, use **Video Capture Devices → Rescan cameras**. If resolution choices are unavailable, try **Video Resolutions → Refresh Video Formats**. If a mode fails, try a different resolution, frame rate or format. USB bandwidth and driver limitations can cause even a listed mode to fail. Close other applications using the camera; try a different USB controller if using several cameras.
+
+For persistent problems, **Video Capture Devices → Troubleshooting → Reconnect Camera** reopens the device. **Reset Camera Device...** (supported USB devices only) may request administrator approval. Recovery is not guaranteed for every driver failure.
+
+To uninstall the installed version, go to Windows Settings → Apps → Installed apps → tCamView. You can choose whether to delete diagnostic logs and saved settings. To remove the ZIP version, simply delete the extracted files. Both versions share the same user settings.
+
+## Technical notes
+
+v2 uses Go, Win32 and DirectShow with an isolated capture worker. Seeing two tCamView processes per streaming window is normal.
+
+Available frame rates (FPS) are based on supported and verified camera modes. Settings are stored under `%APPDATA%\tCamView`.
+
+To collect a diagnostic log, run `tCamView.exe --debug`; logs are written under `%LOCALAPPDATA%\tCamView\logs` (up to 16 MiB per run).
+
+## License and credits
+
+Copyright © 2020–2026 Sung Deuk Kim. Published under GNU GPLv3; see [LICENSE.txt](LICENSE.txt) and [gpl-3.0.txt](gpl-3.0.txt). Go runtime/library notices: [GO-LICENSE.txt](GO-LICENSE.txt), [GO-PATENTS.txt](GO-PATENTS.txt). Complete corresponding source is supplied separately with each release.
+
+The original v1.x used AForge.NET; v2 no longer uses those DLLs. Thanks to the AForge.NET developers, Go contributors, and Inno Setup developers.
+
+tCamView v2.0.0 was developed and documented with the assistance of AI tools.
+
+Project: https://github.com/augamvio/tCamView
