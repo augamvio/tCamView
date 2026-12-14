@@ -1,6 +1,6 @@
 //go:build windows
 
-// tCamView 2.0.0: Win32 GUI + DirectShow only, CGO-free.
+// tCamView 2.0.1: Win32 GUI + DirectShow only, CGO-free.
 package main
 
 import (
@@ -95,6 +95,7 @@ const (
 	cmdDelay3                    = 80
 	cmdDelay5                    = 81
 	cmdDelay10                   = 82
+	cmdMinOpacity1               = 84
 	cmdMinOpacity10              = 85
 	cmdMinOpacity20              = 86
 	cmdMinOpacity30              = 87
@@ -120,7 +121,7 @@ const (
 	cmdStyleRectangle            = 42
 	cmdStyleRounded              = 43
 	cmdStyleFull                 = 44
-	cmdOpacityBase               = 60 // +0..4 for 20/40/60/80/100%
+	cmdOpacityBase               = 60 // +0..6 for 1/10/20/40/60/80/100%
 	cmdCameraBase                = 1000
 	cmdFormatBase                = 2000
 	styleNormal                  = 0
@@ -215,6 +216,9 @@ type appState struct {
 	countdownNumber      int
 	countdownSource      string
 	delayedScreenPending bool
+	screenCaptureDue     time.Time // UI thread; zero means no scheduled capture
+	popupMenuActive      bool
+	popupMenuSettledAt   time.Time
 	captureFlashUntil    time.Time // GUI thread: edge flash does not enter the captured image
 	minOpacityPct        int
 	captureDelaySec      int
@@ -778,7 +782,16 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 			return 0
 		}
 		if wParam == screenCaptureTimerID {
+			// WM_TIMER can be delivered by the nested popup message loop or
+			// remain queued after cancellation. Only a live, settled request runs.
+			if !screenCaptureReady(time.Now(), app.screenCaptureDue, app.popupMenuSettledAt, app.popupMenuActive) {
+				if app.screenCaptureDue.IsZero() {
+					procKillTimer.Call(hwnd, screenCaptureTimerID)
+				}
+				return 0
+			}
 			procKillTimer.Call(hwnd, screenCaptureTimerID)
+			app.screenCaptureDue = time.Time{}
 			delayed := app.delayedScreenPending
 			app.delayedScreenPending = false
 			if app.closing.Load() {
@@ -816,7 +829,7 @@ func wndProc(hwnd uintptr, message uint32, wParam, lParam uintptr) uintptr {
 	r, _, _ := procDefWindowProc.Call(hwnd, uintptr(message), wParam, lParam)
 	return r
 }
-func run() error {
+func run(resetSettings bool) error {
 	// The named Windows mutex is owned by a thread. Keep this OS thread
 	// pinned from acquisition until ReleaseMutex, including the settings lock.
 	runtime.LockOSThread()
@@ -827,12 +840,30 @@ func run() error {
 	defer releaseSlot()
 	app.instanceIndex = slot
 	app.settingsWritable = canSave
-	initialSettings = loadSettings()
-	if p, e := currentSavePolicy(); e == nil {
-		app.saveEpoch = p.Epoch
-	} else {
-		app.saveEpoch = -1
-		log.Printf("SAVE POLICY: %v", e)
+	if resetSettings && (!canSave || slot != 0) {
+		return fmt.Errorf("Close all other tCamView windows before resetting settings")
+	}
+	// Serialize the startup snapshot with reset and policy commits. A normal
+	// viewer starting concurrently must not load a half-reset configuration.
+	if err := withSavePolicyLock(func() error {
+		if resetSettings {
+			if err := resetStoredSettings(false); err != nil {
+				return fmt.Errorf("Startup reset failed: %w", err)
+			}
+		}
+		initialSettings = loadSettings()
+		if p, e := currentSavePolicy(); e == nil {
+			app.saveEpoch = p.Epoch
+		} else {
+			app.saveEpoch = -1
+			log.Printf("SAVE POLICY: %v", e)
+			if resetSettings {
+				return e
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
 	}
 	procSetProcessDPIAware.Call()
 	instance, _, _ := procGetModuleHandle.Call(0)
@@ -886,10 +917,10 @@ func run() error {
 	return nil
 }
 
-const appVersion = "2.0.0"
+const appVersion = "2.0.1"
 
 func main() {
-	release := holdApplicationPresence()
+	release, first := holdApplicationPresence()
 	defer release()
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
@@ -909,6 +940,10 @@ func main() {
 		startupNotice(err.Error())
 		return
 	}
+	if options.resetSettings && !first {
+		startupNotice("Close all other tCamView windows and capture workers before resetting settings.")
+		return
+	}
 	debugEnabled = options.debug
 	if !debugEnabled {
 		log.SetOutput(io.Discard)
@@ -924,7 +959,7 @@ func main() {
 			log.Printf("tCamView %s | DirectShow | Isolated capture process | log=%s", appVersion, path)
 		}
 	}
-	if err := run(); err != nil {
+	if err := run(options.resetSettings); err != nil {
 		s := strPtr(err.Error())
 		title := strPtr("tCamView")
 		procMessageBox.Call(0, uintptr(unsafe.Pointer(s)), uintptr(unsafe.Pointer(title)), 0x10)

@@ -269,17 +269,20 @@ func drawFrame(hwnd uintptr) {
 				if stillBuffer.dc != 0 {
 					releaseStillBuffer()
 				}
-				sx, sy, srcW, srcH := g.Src.X, g.Src.Y, g.Src.W, g.Src.H
+				// Mirror the destination to avoid source-edge artifacts.
+				// The -1 offsets correct black edge lines with negative destination
+				// dimensions in StretchDIBits.
+				dx, dy, dstW, dstH := g.Dst.X, g.Dst.Y, g.Dst.W, g.Dst.H
 				if flipH {
-					sx += srcW
-					srcW = -srcW
+					dx += dstW - 1
+					dstW = -dstW
 				}
 				if flipV {
-					sy += srcH
-					srcH = -srcH
+					dy += dstH - 1
+					dstH = -dstH
 				}
-				procStretchDIBits.Call(dc, uintptr(g.Dst.X), uintptr(g.Dst.Y), uintptr(g.Dst.W), uintptr(g.Dst.H),
-					uintptr(sx), uintptr(sy), uintptr(srcW), uintptr(srcH),
+				procStretchDIBits.Call(dc, uintptr(dx), uintptr(dy), uintptr(dstW), uintptr(dstH),
+					uintptr(g.Src.X), uintptr(g.Src.Y), uintptr(g.Src.W), uintptr(g.Src.H),
 					uintptr(unsafe.Pointer(&app.frame[0])), uintptr(unsafe.Pointer(&info)), dibRGBColors, srccopy)
 				runtime.KeepAlive(info)
 			}

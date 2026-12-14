@@ -137,7 +137,7 @@ func cameraModeDirectory() string {
 	}
 	return filepath.Join(dir, "tCamView", "camera-modes")
 }
-func resetCameraModes() error {
+func resetCameraModes(suppressForSession bool) error {
 	cameraProfilesMu.Lock()
 	defer cameraProfilesMu.Unlock()
 	dir := cameraModeDirectory()
@@ -147,7 +147,7 @@ func resetCameraModes() error {
 	if err := os.RemoveAll(dir); err != nil {
 		return err
 	}
-	cameraProfilesReset = true
+	cameraProfilesReset = suppressForSession
 	return nil
 }
 

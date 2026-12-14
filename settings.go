@@ -66,15 +66,13 @@ func sanitizeSettings(s savedSettings) savedSettings {
 	if s.PictureMode < pictureZoom || s.PictureMode > pictureAltStretch {
 		s.PictureMode = d.PictureMode
 	}
-	if s.MinOpacity != 10 && s.MinOpacity != 20 && s.MinOpacity != 30 {
+	if !validMinimumOpacity(s.MinOpacity) {
 		s.MinOpacity = d.MinOpacity
 	}
 	if s.Opacity < 1 || s.Opacity > 255 {
 		s.Opacity = d.Opacity
 	}
-	if s.Opacity < (s.MinOpacity*255+50)/100 {
-		s.Opacity = (s.MinOpacity*255 + 50) / 100
-	}
+	s.Opacity = clampOpacity(s.Opacity, s.MinOpacity)
 	if s.CaptureDelay != 3 && s.CaptureDelay != 5 && s.CaptureDelay != 10 {
 		s.CaptureDelay = d.CaptureDelay
 	}

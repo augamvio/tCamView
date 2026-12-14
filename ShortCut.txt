@@ -1,4 +1,4 @@
-﻿tCamView v2.0.0 — Quick Reference Guide
+﻿tCamView v2.0.1 — Quick Reference Guide
 
 ============================================================
 1. Keyboard Shortcuts
@@ -67,5 +67,5 @@ Shift + drag borderless edge : Resize with aspect ratio preserved
 Capture Delay           : 3 / 5 / 10 seconds
 Delayed Capture Source  : Camera Image / Screen
 Scaling Quality         : Fast / Moderate / High
-Minimum Opacity         : 10 / 20 / 30%
+Minimum Opacity         : 1 / 10 / 20 / 30% (20% default)
 Maximum Crop Zoom       : 3x / 5x / 10x

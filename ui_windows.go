@@ -292,13 +292,11 @@ func toggleTopmost() {
 	}
 	procSetWindowPos.Call(app.hwnd, after, 0, 0, 0, 0, swpNoMove|swpNoSize|swpNoActivate)
 }
+
+var opacityMenuPercents = [...]int{1, 10, 20, 40, 60, 80, 100}
+
 func setOpacity(n int) {
-	if n < (app.minOpacityPct*255+50)/100 {
-		n = (app.minOpacityPct*255 + 50) / 100
-	}
-	if n > 255 {
-		n = 255
-	}
+	n = clampOpacity(n, app.minOpacityPct)
 	if int(app.alpha) == n {
 		return
 	}
@@ -348,8 +346,8 @@ func onMenu(id int) {
 		}
 		app.clipboardView.Store(false)
 		submit(cameraCmd{kind: cmdFormat, formatIndex: format.NativeIndex, deviceKey: app.menuFormatDeviceKey, mode: format})
-	case id >= cmdOpacityBase && id < cmdOpacityBase+6:
-		setOpacity(([]int{10, 20, 40, 60, 80, 100}[id-cmdOpacityBase]*255 + 50) / 100)
+	case id >= cmdOpacityBase && id < cmdOpacityBase+len(opacityMenuPercents):
+		setOpacity(opacityAlpha(opacityMenuPercents[id-cmdOpacityBase]))
 	case id >= cmdSizeZoom && id <= cmdSizeAlt:
 		setCurrentPictureMode(id - cmdSizeZoom)
 		updateWindowTitle()
@@ -397,17 +395,10 @@ func onMenu(id int) {
 			notifyError(err)
 		}
 	case id == cmdCopyScreen:
-		if app.delayedScreenPending {
+		if !app.screenCaptureDue.IsZero() || app.delayedScreenPending {
 			return
 		}
-		// A popup menu can still be visible in DWM immediately after
-		// TrackPopupMenu returns. Capture from the UI timer after it has
-		// disappeared; do not block the message loop with Sleep.
-		if ok, _, _ := procSetTimer.Call(app.hwnd, screenCaptureTimerID, 250, 0); ok == 0 {
-			if err := copyScreenToClipboard(); err != nil {
-				notifyError(err)
-			}
-		}
+		scheduleScreenCapture(menuCaptureDelay, false)
 	case id == cmdCopyDelayed:
 		startCountdown()
 	case id == cmdResumeCamera:
@@ -462,8 +453,8 @@ func onMenu(id int) {
 	case id >= cmdScalingFast && id <= cmdScalingHigh:
 		app.scalingQuality = [...]scalingQuality{scalingFast, scalingModerate, scalingHigh}[id-cmdScalingFast]
 		requestPaint()
-	case id >= cmdMinOpacity10 && id <= cmdMinOpacity30:
-		app.minOpacityPct = map[int]int{cmdMinOpacity10: 10, cmdMinOpacity20: 20, cmdMinOpacity30: 30}[id]
+	case id >= cmdMinOpacity1 && id <= cmdMinOpacity30:
+		app.minOpacityPct = map[int]int{cmdMinOpacity1: 1, cmdMinOpacity10: 10, cmdMinOpacity20: 20, cmdMinOpacity30: 30}[id]
 		setOpacity(int(app.alpha))
 	case id >= cmdZoomLimit3 && id <= cmdZoomLimit10:
 		app.zoomLimit = map[int]int{cmdZoomLimit3: 3, cmdZoomLimit5: 5, cmdZoomLimit10: 10}[id]
@@ -545,7 +536,7 @@ func onKey(key uintptr) {
 	case 'G':
 		onMenu(cmdPaste)
 	case 'S':
-		onMenu(cmdCopyScreen)
+		copyScreenFromKeyboard()
 	case 'D':
 		onMenu(cmdCopyDelayed)
 	case 'P':
@@ -565,18 +556,17 @@ func onKey(key uintptr) {
 	case 0x27:
 		setOpacity(255)
 	case 0x25:
-		setOpacity((app.minOpacityPct*255 + 50) / 100)
+		setOpacity(opacityAlpha(app.minOpacityPct))
 	}
 }
 func showMenu() {
-	if app.closing.Load() {
+	if app.closing.Load() || app.popupMenuActive {
 		return
 	}
 	menu, _, _ := procCreatePopupMenu.Call()
 	if menu == 0 {
 		return
 	}
-	defer procDestroyMenu.Call(menu)
 	submenu := func(parent uintptr, label string) uintptr {
 		child, _, _ := procCreatePopupMenu.Call()
 		p := strPtr(label)
@@ -694,11 +684,11 @@ func showMenu() {
 	add(flips, cmdFlipH, "Horizontal flip  [H]", app.horizontalFlip)
 	add(flips, cmdFlipV, "Vertical flip  [V]", app.verticalFlip)
 	opacity := submenu(menu, "Opacity Control")
-	for i, pct := range []int{10, 20, 40, 60, 80, 100} {
+	for i, pct := range opacityMenuPercents {
 		if pct < app.minOpacityPct {
 			continue
 		}
-		alpha := (pct*255 + 50) / 100
+		alpha := opacityAlpha(pct)
 		add(opacity, cmdOpacityBase+i, fmt.Sprintf("%d%%", pct), int(app.alpha) == alpha)
 	}
 	add(menu, cmdTopmost, "Always on Top  [T]", app.topmost)
@@ -706,7 +696,7 @@ func showMenu() {
 	clip := submenu(menu, "Clipboard")
 	add(clip, cmdCopyCamera, "Copy current image  [I / Ctrl+C]", false)
 	add(clip, cmdPaste, "Show clipboard image  [G / Ctrl+V]", false)
-	add(clip, cmdCopyScreen, "Copy visible video area  [S]", false)
+	add(clip, cmdCopyScreen, "Copy visible screen area  [S]", false)
 	add(clip, cmdCopyDelayed, fmt.Sprintf("Delayed capture (%ds)  [D]", app.captureDelaySec), false)
 	add(clip, cmdResumeCamera, "Resume camera  [Space]", false)
 	zoom := submenu(menu, "Crop / Window Size")
@@ -745,7 +735,7 @@ func showMenu() {
 	add(quality, cmdScalingModerate, "Moderate", q == scalingModerate)
 	add(quality, cmdScalingHigh, "High", q == scalingHigh)
 	minimum := submenu(options, "Minimum opacity")
-	for _, v := range []struct{ value, id int }{{10, cmdMinOpacity10}, {20, cmdMinOpacity20}, {30, cmdMinOpacity30}} {
+	for _, v := range []struct{ value, id int }{{1, cmdMinOpacity1}, {10, cmdMinOpacity10}, {20, cmdMinOpacity20}, {30, cmdMinOpacity30}} {
 		add(minimum, v.id, fmt.Sprintf("%d%%", v.value), app.minOpacityPct == v.value)
 	}
 	limits := submenu(options, "Maximum crop zoom")
@@ -770,9 +760,39 @@ func showMenu() {
 	var pt point
 	procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
 	procSetForegroundWindow.Call(app.hwnd)
+	app.popupMenuActive = true
 	chosen, _, _ := procTrackPopupMenu.Call(menu, tpmReturnCmd|tpmRightButton, uintptr(pt.X), uintptr(pt.Y), 0, app.hwnd, 0)
+	procDestroyMenu.Call(menu)
+	app.popupMenuActive = false
+	app.popupMenuSettledAt = time.Now().Add(menuCaptureDelay)
 	if chosen != 0 {
 		onMenu(int(chosen))
+	}
+}
+
+// Screen capture must not run inside TrackPopupMenu's nested message loop.
+// The deadline is checked again on WM_TIMER, including after a reopened menu.
+func scheduleScreenCapture(delay time.Duration, delayed bool) {
+	app.screenCaptureDue = time.Now().Add(delay)
+	app.delayedScreenPending = delayed
+	if ok, _, _ := procSetTimer.Call(app.hwnd, screenCaptureTimerID, uintptr(delay/time.Millisecond), 0); ok == 0 {
+		app.screenCaptureDue = time.Time{}
+		app.delayedScreenPending = false
+		procKillTimer.Call(app.hwnd, screenCaptureTimerID)
+		notifyError(fmt.Errorf("Screen capture timer failed"))
+	}
+}
+
+func copyScreenFromKeyboard() {
+	if app.closing.Load() || !app.screenCaptureDue.IsZero() || app.delayedScreenPending {
+		return
+	}
+	if app.popupMenuActive || time.Now().Before(app.popupMenuSettledAt) {
+		scheduleScreenCapture(menuCaptureDelay, false)
+		return
+	}
+	if err := copyScreenToClipboard(); err != nil {
+		notifyError(err)
 	}
 }
 
@@ -780,7 +800,7 @@ func showMenu() {
 // Show the configured seconds; image capture uses the frame buffer, while
 // screen capture clears visual effects and waits for the compositor.
 func startCountdown() {
-	if !app.countdownUntil.IsZero() || app.delayedScreenPending || app.closing.Load() {
+	if !app.countdownUntil.IsZero() || !app.screenCaptureDue.IsZero() || app.delayedScreenPending || app.closing.Load() {
 		return
 	}
 	app.countdownSource = normalizeCaptureSource(app.delayedCaptureSource)
@@ -811,12 +831,8 @@ func updateCountdown() {
 			procKillTimer.Call(app.hwnd, captureFlashTimerID)
 			procInvalidateRect.Call(app.hwnd, 0, 0)
 			procUpdateWindow.Call(app.hwnd)
-			app.delayedScreenPending = true
-			// Same 250 ms compositor/menu settling interval as S.
-			if ok, _, _ := procSetTimer.Call(app.hwnd, screenCaptureTimerID, 250, 0); ok == 0 {
-				app.delayedScreenPending = false
-				notifyError(fmt.Errorf("Screen capture timer failed"))
-			}
+			// Keep the existing delayed-screen settling interval.
+			scheduleScreenCapture(delayedScreenCaptureDelay, true)
 			return
 		}
 		if err := copyCameraToClipboard(); err != nil {
@@ -870,4 +886,5 @@ func cancelDelayedCapture() {
 	app.countdownUntil = time.Time{}
 	app.countdownNumber = 0
 	app.delayedScreenPending = false
+	app.screenCaptureDue = time.Time{}
 }

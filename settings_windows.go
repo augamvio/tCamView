@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"path/filepath"
 	"runtime"
 	"syscall"
 	"time"
@@ -210,6 +211,26 @@ func applyLoadedSettingsBeforeShow() {
 	}
 }
 
+// resetStoredSettings replaces only application settings and camera records.
+// The caller holds the shared save-policy lock. A new launch must keep mode
+// persistence enabled; an in-place menu reset suppresses it for that session.
+func resetStoredSettings(suppressForSession bool) error {
+	path, err := settingsPath()
+	if err != nil {
+		return err
+	}
+	if err = writeSavePolicy(filepath.Join(filepath.Dir(path), "save-policy.json"), savePolicy{Enabled: true, Epoch: time.Now().UnixNano()}); err != nil {
+		return err
+	}
+	if err = saveSettings(defaultSettings()); err != nil {
+		return fmt.Errorf("reset settings: %w", err)
+	}
+	if err = resetCameraModes(suppressForSession); err != nil {
+		return fmt.Errorf("reset camera modes: %w", err)
+	}
+	return nil
+}
+
 // resetSettingsForNextLaunch writes defaults immediately while leaving the
 // currently running camera and window completely unchanged. The on-exit save
 // is suppressed only after the write has succeeded. Secondary instances may
@@ -222,19 +243,8 @@ func resetSettingsForNextLaunch() error {
 		return nil
 	}
 	return withSavePolicyLock(func() error {
-		path, e := policyPath()
-		if e != nil {
-			return e
-		}
-		// Invalidate already-running sessions before deleting their saved profiles.
-		if e = writeSavePolicy(path, savePolicy{Enabled: true, Epoch: time.Now().UnixNano()}); e != nil {
-			return e
-		}
-		if err := saveSettings(defaultSettings()); err != nil {
-			return fmt.Errorf("reset settings: %w", err)
-		}
-		if err := resetCameraModes(); err != nil {
-			return fmt.Errorf("reset camera modes: %w", err)
+		if err := resetStoredSettings(true); err != nil {
+			return err
 		}
 		app.resetPending = true
 		return nil

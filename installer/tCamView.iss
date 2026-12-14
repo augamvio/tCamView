@@ -1,6 +1,6 @@
 ﻿; Inno Setup 6.3 or later. Run build.bat installer from the source root.
 #define AppName "tCamView"
-#define AppVersion "2.0.0"
+#define AppVersion "2.0.1"
 #define Publisher "Sung Deuk Kim"
 [Setup]
 AppId={{F9EB5B19-4536-4ABF-82B6-40F8F1F68811}
@@ -17,14 +17,14 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.22000
 OutputDir=..\dist
-OutputBaseFilename=tCamView_2.0.0_Setup_x64
+OutputBaseFilename=tCamView_2.0.1_Setup_x64
 ; Default installer icon; tCamView.exe retains its embedded icon.
 UninstallDisplayIcon={app}\tCamView.exe
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-VersionInfoVersion=2.0.0.0
-VersionInfoProductVersion=2.0.0.0
+VersionInfoVersion=2.0.1.0
+VersionInfoProductVersion=2.0.1.0
 CloseApplications=yes
 RestartApplications=no
 AppMutex=Local\tCamView_Active,Local\tCamView_Settings_Primary,Local\tCamView_Window_Slot_00,Local\tCamView_Window_Slot_01,Local\tCamView_Window_Slot_02,Local\tCamView_Window_Slot_03,Local\tCamView_Window_Slot_04,Local\tCamView_Window_Slot_05,Local\tCamView_Window_Slot_06,Local\tCamView_Window_Slot_07,Local\tCamView_Window_Slot_08,Local\tCamView_Window_Slot_09,Local\tCamView_Window_Slot_10,Local\tCamView_Window_Slot_11,Local\tCamView_Window_Slot_12,Local\tCamView_Window_Slot_13,Local\tCamView_Window_Slot_14,Local\tCamView_Window_Slot_15
@@ -56,8 +56,8 @@ english.LogDeleteFailed=Some log files could not be removed. Close any viewer us
 korean.LogDeleteFailed=일부 로그를 삭제하지 못했습니다. 사용 중인 프로그램을 종료하고 직접 삭제해 주세요.
 english.SettingsDeleteFailed=Some settings could not be removed.
 korean.SettingsDeleteFailed=일부 설정 파일을 삭제하지 못했습니다.
-english.LegacyPrompt=tCamView 1.3.7 (MSI) is installed. Close all tCamView windows first. The old version must be removed before installing version 2.0.0. Remove it now? Administrator approval may be required.
-korean.LegacyPrompt=tCamView 1.3.7(MSI)이 설치되어 있습니다. 모든 tCamView 창을 먼저 닫아 주세요. 2.0.0을 설치하기 전에 이전 버전을 제거해야 합니다. 지금 제거하시겠습니까? 관리자 승인이 필요할 수 있습니다.
+english.LegacyPrompt=tCamView 1.3.7 (MSI) is installed. Close all tCamView windows first. The old version must be removed before installing version 2.0.1. Remove it now? Administrator approval may be required.
+korean.LegacyPrompt=tCamView 1.3.7(MSI)이 설치되어 있습니다. 모든 tCamView 창을 먼저 닫아 주세요. 2.0.1을 설치하기 전에 이전 버전을 제거해야 합니다. 지금 제거하시겠습니까? 관리자 승인이 필요할 수 있습니다.
 english.LegacyManual=Please uninstall tCamView 1.3.7 in Windows Settings > Apps > Installed apps, then run this setup again.
 korean.LegacyManual=Windows 설정 > 앱 > 설치된 앱에서 tCamView 1.3.7을 제거한 다음 이 설치 프로그램을 다시 실행해 주세요.
 english.LegacyFailed=The previous version could not be removed (code %1).

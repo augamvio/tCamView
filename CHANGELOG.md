@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.1 — Screen capture, startup reset, opacity and flip fix
+
+- Defer screen capture from the popup menu until the menu has closed and the display has had time to settle; keep keyboard S responsive.
+- Rename the menu item to Copy visible screen area.
+- Add `-r` / `--reset-settings` for a fresh launch with default settings.
+- Add a 1% minimum opacity option (alpha 1); keep the 20% default.
+- Fix black lines along image edges when horizontal or vertical flipping is enabled.
+- Keep the existing DirectShow capture, scaling quality and device-recovery policies.
+
 ## 2.0.0 — Major release
 
 A new Windows x64 implementation of tCamView, retaining the familiar viewer functions and keyboard shortcuts of v1.3.7.

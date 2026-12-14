@@ -1,4 +1,4 @@
-# tCamView v2.0.0 — Building the installer
+# tCamView v2.0.1 — Building the installer
 
 Windows 11 x64 and Inno Setup 6.3 or later (e.g., 7.1.1) are required.
 
@@ -11,7 +11,11 @@ set "ISCC=C:\Program Files\Inno Setup 7\ISCC.exe"
 build.bat installer
 ```
 
-Use `build.bat` to build the application executable. To package an already tested executable, open `installer/tCamView.iss` in the Inno Setup Compiler and select Compile (F9) without rebuilding the executable. The output is `dist/tCamView_2.0.0_Setup_x64.exe`. If rebuilding with a different Go version, verify that the license and patent notices match that version.
+Use `build.bat` to build the application executable. To package an already tested executable, open `installer/tCamView.iss` in the Inno Setup Compiler and select Compile (F9) without rebuilding the executable. The output is `dist/tCamView_2.0.1_Setup_x64.exe`. If rebuilding with a different Go version, verify that the license and patent notices match that version.
+
+## Build the portable ZIP
+
+After testing `tCamView.exe`, run `installer\make_portable_zip.bat` from the source root (or double-click it in the installer folder). It creates `dist/tCamView_2.0.1_Windows_x64.zip` without rebuilding the executable.
 
 ## Installation policy
 
@@ -27,9 +31,9 @@ Use `build.bat` to build the application executable. To package an already teste
 Compile and test the installer on Windows. Public source distributions do not include generated executables or separate code-signing certificates.
 
 1. Fresh installation under a new Windows user account: verify the default desktop shortcut selection, Start menu shortcut, application launch, and uninstallation.
-2. Installation of v2.0.0 over v1.3.7: test approval and cancellation of legacy removal, cancellation of elevation, aborting on MSI errors or restart requirements, fresh installation after successful removal, and the installed-apps list and shortcuts.
+2. Installation of v2.0.1 over v1.3.7: test approval and cancellation of legacy removal, cancellation of elevation, aborting on MSI errors or restart requirements, fresh installation after successful removal, and the installed-apps list and shortcuts.
 3. Update an existing v2.x installation: verify the matching AppId, preservation of the existing installation path and user settings/logs, reuse of the previous desktop shortcut selection, and a single entry in the installed-apps list.
 4. Test all combinations of log/settings deletion and unattended uninstallation. Verify that the portable ZIP and installed versions share settings.
 5. Test actual cameras, keyboard shortcuts, FPS, and multiple windows. See [TESTING.md](../docs/TESTING.md).
 
-Publish the portable ZIP, compiled setup executable, and corresponding source ZIP together on GitHub Releases. Use the same application executable in the portable ZIP and installer.
+Attach the portable ZIP and compiled setup executable to the GitHub Release. GitHub generates the source archives from the release tag. Use the same application executable in the portable ZIP and installer.

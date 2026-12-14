@@ -25,6 +25,23 @@ func TestLaunchOptions(t *testing.T) {
 		}
 	}
 }
+func TestResetLaunchOptions(t *testing.T) {
+	for _, args := range [][]string{{"-r"}, {"--reset-settings"}, {"-r", "--debug"}, {"--debug", "--log", "a.log", "--reset-settings"}} {
+		o, err := parseLaunchOptions(args)
+		if err != nil || !o.resetSettings {
+			t.Fatalf("%v: %+v %v", args, o, err)
+		}
+	}
+	for _, args := range [][]string{nil, {"--debug"}} {
+		o, err := parseLaunchOptions(args)
+		if err != nil || o.resetSettings {
+			t.Fatalf("%v: %+v %v", args, o, err)
+		}
+	}
+	if _, err := parseLaunchOptions([]string{"--debug", "--log", "-r"}); err == nil {
+		t.Fatal("reset flag consumed as log path")
+	}
+}
 func TestDebugLogDoesNotOverwrite(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "debug.log")
 	f, _, err := openDebugLog(p)

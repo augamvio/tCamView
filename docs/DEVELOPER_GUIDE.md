@@ -1,4 +1,4 @@
-# tCamView v2.0.0 — Developer guide
+# tCamView v2.0.1 — Developer guide
 
 This guide is a map of the source and the design constraints that should survive future changes. User controls are described in [README.md](../README.md) and [ShortCut.txt](../ShortCut.txt). Use [DEBUG_GUIDE.md](DEBUG_GUIDE.md), [TESTING.md](TESTING.md) and [BUILD_VERIFICATION.md](BUILD_VERIFICATION.md) for diagnostics, regression tests and release checks.
 
@@ -90,7 +90,7 @@ The GDI renderer computes source and destination geometry before applying scalin
 
 The renderer sets the brush origin when HALFTONE is selected and retains a fallback path. A 1:1 operation does not need scaling. Test performance and quality on real streams, not only still images; the setting affects both camera and clipboard display.
 
-I/Ctrl+C and D with Camera image copy original-size image data, applying camera flips only for a camera frame. They do not capture the resized or cropped window. S and D with Screen copy the rectangular on-screen area, including overlapping content or the background outside a shaped region. The delayed screen path clears countdown/flash effects before capture. Preserve these distinctions if changing menu labels or capture logic.
+I/Ctrl+C and D with Camera image copy original-size image data, applying camera flips only for a camera frame. They do not capture the resized or cropped window. S and D with Screen copy the rectangular on-screen area, including overlapping content or the background outside a shaped region. The delayed screen path clears countdown/flash effects before capture. Keyboard S captures directly when no popup is active or settling. Popup commands schedule capture after TrackPopupMenu returns and DestroyMenu runs; the GUI timer waits at least 500 ms, and postpones capture while a reopened popup is active or settling. The delayed-screen path retains its 250 ms settling interval. Timer deadlines are checked again on delivery, including stale timer messages; timer failure reports an error rather than capturing immediately. The settling interval is not a guarantee that every Windows animation has completed. Preserve these distinctions if changing menu labels or capture logic.
 
 ## 5. Window management
 
@@ -110,7 +110,9 @@ Windows data root: `%APPDATA%\tCamView` (shared by ZIP and installed versions).
 | `save-policy.json` | Shared save-on-exit option and reset epoch |
 | `camera-modes/` | Verified mode profiles and recovery markers keyed by device identity |
 
-The primary instance owns general settings; secondary instances must not overwrite them. Each viewer can commit its own verified camera modes at normal exit if the shared policy and epoch allow it. OFF loads previous settings but prevents new user-setting commits. Recovery markers may still be written while saving is disabled. Reset invalidates old sessions by changing `reset_epoch`; stale windows cannot write old settings back. Do not write general settings on exit in clipboard preview; resume the camera to save them. Keep older compatible JSON layouts readable and default absent `scaling_quality` to Moderate.
+The primary instance owns general settings; secondary instances must not overwrite them. Each viewer can commit its own verified camera modes at normal exit if the shared policy and epoch allow it. OFF loads previous settings but prevents new user-setting commits. Recovery markers may still be written while saving is disabled. Reset invalidates old sessions by changing `reset_epoch`; stale windows cannot write old settings back. Do not write general settings on exit in clipboard preview; resume the camera to save them. Startup `-r` / `--reset-settings` requires no other tCamView process in the same Windows session and primary ownership. It shares the reset implementation and save-policy mutex, but does not suppress new-session profile writes or on-exit saves. The startup settings/policy snapshot uses the same lock; a lock failure aborts startup rather than reading a partially reset state. Normal debug logs are not deleted. Keep older compatible JSON layouts readable and default absent `scaling_quality` to Moderate.
+
+Opacity is stored as alpha (1–255), with the minimum stored as a percentage (1/10/20/30; default 20). `opacity.go` shares the conversion and clamp between UI and settings. The 1% preset maps to alpha 1 (~0.4%); other presets keep the original conversion. Saved alpha 1 is restored when allowed by the minimum. Reset restores 100% opacity.
 
 `withSavePolicyLock` serializes policy changes, resets and commits with `Local\tCamView_SavePolicy`. Keep this name stable in future releases sharing these files. Close all GUI and worker processes before replacing the executable. Also preserve the primary, camera and window-slot identifiers unless a deliberate compatibility change is designed.
 
@@ -125,5 +127,5 @@ Release exactly one tested Windows x64 executable in the portable ZIP and instal
 ## 8. Known limits and future changes
 
 - Driver capabilities and USB bandwidth limit simultaneous cameras and successful modes. Device restart is not guaranteed to recover every driver.
-- The current GDI/region approach favors simple, stable window behavior. True per-pixel edge antialiasing would require a different compositing path and regression tests for opacity, capture, sizing and fullscreen; it is not part of v2.0.0.
+- The current GDI/region approach favors simple, stable window behavior. True per-pixel edge antialiasing would require a different compositing path and regression tests for opacity, capture, sizing and fullscreen; it is not part of v2.0.1.
 - Preserve the behavior described above when refactoring. Keep a private development record of hardware observations and unsuccessful approaches, separate from public documentation. Change one subsystem at a time and rerun the relevant tests.

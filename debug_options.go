@@ -18,24 +18,28 @@ var debugEnabled bool
 const debugLogLimit int64 = 16 * 1024 * 1024
 
 type launchOptions struct {
-	debug   bool
-	logPath string
+	debug         bool
+	logPath       string
+	resetSettings bool
 }
 
 func parseLaunchOptions(args []string) (launchOptions, error) {
 	var opt launchOptions
+	const usage = "Usage: tCamView.exe [-r | --reset-settings] [--debug [--log FILE]]"
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
+		case "-r", "--reset-settings":
+			opt.resetSettings = true
 		case "--debug":
 			opt.debug = true
 		case "--log":
-			if opt.logPath != "" || i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" || strings.HasPrefix(args[i+1], "--") {
-				return opt, errors.New("Usage: tCamView.exe [--debug [--log FILE]]")
+			if opt.logPath != "" || i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" || (strings.HasPrefix(args[i+1], "--") || args[i+1] == "-r") {
+				return opt, errors.New(usage)
 			}
 			i++
 			opt.logPath = args[i]
 		default:
-			return opt, fmt.Errorf("Unknown option %q. Usage: tCamView.exe [--debug [--log FILE]]", args[i])
+			return opt, fmt.Errorf("Unknown option %q. %s", args[i], usage)
 		}
 	}
 	if opt.logPath != "" && !opt.debug {

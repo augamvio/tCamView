@@ -1,4 +1,4 @@
-# Debug guide — v2.0.0
+# Debug guide — v2.0.1
 
 The same GUI executable is used for normal and diagnostic launches. No console-mode executable is needed.
 

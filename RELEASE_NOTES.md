@@ -1,32 +1,25 @@
-# tCamView v2.0.0
+# tCamView v2.0.1
 
-A major update of the simple webcam viewer for educational use. The familiar v1.3.7 features, four Picture Size Modes, five Window Styles and keyboard shortcuts are retained.
+A small update to tCamView v2.0.0.
 
 ## What's new
 
-- Rebuilt as a single, self-contained Windows x64 application while keeping the familiar operation and keyboard shortcuts.
-- Select supported camera resolutions, frame rates (FPS), and video formats (such as MJPG or YUY2).
-- Resize borderless windows by dragging their edges with the mouse; hold Shift to preserve the aspect ratio.
-- Independent picture size modes for camera video and clipboard images.
-- Selectable image scaling quality (Fast, Moderate, or High).
-- Choose the capture delay (3, 5, or 10 seconds) and capture source (camera image or screen).
-- Save window size, position, and camera settings (resolution, FPS, video format, etc.), with an option to enable or disable automatic saving of settings.
-- Improved multi-camera management and recovery when a camera or driver stops responding.
+- Improved screen capture from the right-click menu to avoid capturing its fade-out effect. The S shortcut remains responsive.
+- Renamed the menu item to Copy visible screen area.
+- Added `-r` / `--reset-settings` to start with default settings. Close all tCamView windows first. Logs are kept.
+- Added a near-transparent 1% minimum opacity option (20% remains the default).
+- Fixed black lines along the image edges when horizontal or vertical flipping is enabled.
 
 ## Downloads
 
 Requires Windows 11 x64.
 
-- `tCamView_2.0.0_Windows_x64.zip` — extract and run tCamView.exe without installing.
-- `tCamView_2.0.0_Setup_x64.exe` — install with Start menu and optional desktop shortcut (selected by default for new installations).
-- `tCamView_2.0.0_Source.zip` — corresponding source and build instructions.
+- `tCamView_2.0.1_Windows_x64.zip` — extract and run tCamView.exe without installing.
+- `tCamView_2.0.1_Setup_x64.exe` — install with Start menu and optional desktop shortcut (selected by default for new installations).
+- Source code (zip or tar.gz) — corresponding source and build instructions.
 
-Choose either the ZIP or the installer.
+Choose either the portable ZIP or the installer. Close all running tCamView windows before installing or updating. If an earlier v1.x version is installed, uninstall it first. Existing v2.x settings are retained on ordinary updates.
 
-Close all running tCamView windows before installing or updating. If an earlier v1.x version is installed, uninstall it first.
+Right-click the video window to open the menu. See README.md, README_KO.md and ShortCut.txt for usage.
 
-Right-click the video window to open the menu. See README.md, README_KO.md and ShortCut.txt for usage. Driver and USB bandwidth limitations may still affect available modes or multi-camera operation.
-
-## License
-
-GNU GPLv3. Copyright © 2020–2026 Sung Deuk Kim.
+Camera driver and USB bandwidth limitations may affect available modes or multi-camera operation.

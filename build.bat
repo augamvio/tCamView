@@ -11,7 +11,7 @@ set CGO_ENABLED=0
 set GOOS=windows
 set GOARCH=amd64
 go build -trimpath -ldflags="-H=windowsgui -s -w" -o tCamView.exe . || exit /b 1
-echo Build complete: tCamView 2.0.0
+echo Build complete: tCamView 2.0.1
 exit /b 0
 :test
 go test ./... || exit /b 1

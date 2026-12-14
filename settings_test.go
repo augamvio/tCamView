@@ -92,3 +92,18 @@ func TestScalingQualitySettingsMigration(t *testing.T) {
 		}
 	}
 }
+
+func TestMinimumOpacitySettingsRoundTrip(t *testing.T) {
+	for _, tc := range []struct{ min, alpha, wantMin, wantAlpha int }{{1, 1, 1, 1}, {1, 6, 1, 6}, {1, 255, 1, 255}, {10, 1, 10, 26}, {20, 1, 20, 51}, {30, 1, 30, 77}, {1, 0, 1, 255}, {1, 256, 1, 255}, {0, 1, 20, 51}} {
+		s := defaultSettings()
+		s.MinOpacity, s.Opacity = tc.min, tc.alpha
+		data, err := json.Marshal(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := decodeSettings(data)
+		if err != nil || got.MinOpacity != tc.wantMin || got.Opacity != tc.wantAlpha {
+			t.Errorf("min=%d alpha=%d: got min=%d alpha=%d, err=%v; want min=%d alpha=%d", tc.min, tc.alpha, got.MinOpacity, got.Opacity, err, tc.wantMin, tc.wantAlpha)
+		}
+	}
+}

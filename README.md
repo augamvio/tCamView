@@ -1,4 +1,4 @@
-# tCamView v2.0.0
+# tCamView v2.0.1
 
 **tCamView is a simple webcam viewer designed for educational use.** You can display your webcam video on top of the computer screen while teaching, presenting slides, demonstrating experiments or working with other applications.
 
@@ -18,7 +18,7 @@ Requires Windows 11 (x64). No additional runtime installation is required. Both 
 Choose **one** download:
 
 - **ZIP (no installation):** Extract the entire ZIP to a folder and double-click `tCamView.exe`.
-- **Installer:** Run `tCamView_2.0.0_Setup_x64.exe` and follow the instructions. A desktop shortcut is selected by default for new installations. You can also launch tCamView from the Start menu.
+- **Installer:** Run `tCamView_2.0.1_Setup_x64.exe` and follow the instructions. A desktop shortcut is selected by default for new installations. You can also launch tCamView from the Start menu.
 
 Close all running tCamView windows before installing or updating. If an earlier v1.x version is installed, uninstall it first.
 
@@ -63,6 +63,8 @@ Drag the interior with the left mouse button to move the window (except full scr
 - **Right / Left Arrow:** 100% opacity / minimum opacity (20% by default).
 - **T:** Always on Top (toggle).
 
+**Preferences → Minimum opacity** offers 1%, 10%, 20% or 30% (default: 20%). The 1% option is nearly invisible (alpha 1, about 0.4%). Press Right Arrow with the window focused to restore 100% opacity.
+
 ### Clipboard and Capture
 
 | Shortcut | Action |
@@ -70,7 +72,7 @@ Drag the interior with the left mouse button to move the window (except full scr
 | I or Ctrl+C | Copy the current image (original image size, with flips applied only to camera images). |
 | G or Ctrl+V | Display an image from the clipboard in the window. |
 | Space | Resume the camera from clipboard view. |
-| S | Copy the visible screen area from the screen. |
+| S | Copy the visible screen area. |
 | D | Delayed capture (5 seconds by default). |
 
 Use **Preferences → Capture delay** to select 3, 5 or 10 seconds, and **Preferences → Delayed capture source** to choose Camera image or Screen. Screen capture copies the actual rectangular screen area, so it may include the background outside a shaped window or overlapping windows. In contrast, camera image capture copies the webcam image at its original resolution, regardless of window shape or size, with image flipping applied.
@@ -90,6 +92,14 @@ Use **Preferences → Scaling quality** to select the image scaling quality.
 - **Moderate (default):** High-quality downscaling.
 - **High:** High-quality upscaling and downscaling.
 
+## What's new in v2.0.1?
+
+- Improved screen capture from the right-click menu to avoid menu fade-out artifacts.
+- Renamed the screen capture menu item to match the documentation.
+- Added a startup reset option (`-r` or `--reset-settings`).
+- Added a near-transparent 1% minimum opacity option.
+- Fixed black lines along the image edges when horizontal or vertical flipping is enabled.
+
 ## What's new in v2.0.0?
 
 - Rebuilt as a single, self-contained Windows x64 application while keeping the familiar operation and keyboard shortcuts.
@@ -104,6 +114,8 @@ Use **Preferences → Scaling quality** to select the image scaling quality.
 ## Settings and troubleshooting
 
 **Preferences → Save settings on exit** is enabled by default. The first (primary) window controls this shared option. When enabled, the primary saves general settings and each window saves its verified camera mode on normal exit. When disabled, previous settings still load but new user settings are not saved. Resume the camera before quitting to save changes made during clipboard view. **Reset to Defaults** in the primary window applies on next launch.
+
+To reset settings and start with defaults, close all tCamView windows and run `tCamView.exe -r` (or `tCamView.exe --reset-settings`). Saved settings and camera mode/recovery records are reset, and Save settings on exit is enabled. Logs are kept. If reset is refused, close any remaining tCamView processes and try again.
 
 If a camera is missing, use **Video Capture Devices → Rescan cameras**. If resolution choices are unavailable, try **Video Resolutions → Refresh Video Formats**. If a mode fails, try a different resolution, frame rate or format. USB bandwidth and driver limitations can cause even a listed mode to fail. Close other applications using the camera; try a different USB controller if using several cameras.
 
@@ -125,6 +137,6 @@ Copyright © 2020–2026 Sung Deuk Kim. Published under GNU GPLv3; see [LICENSE.
 
 The original v1.x used AForge.NET; v2 no longer uses those DLLs. Thanks to the AForge.NET developers, Go contributors, and Inno Setup developers.
 
-tCamView v2.0.0 was developed and documented with the assistance of AI tools.
+tCamView v2 was developed and documented with the assistance of AI tools.
 
 Project: https://github.com/augamvio/tCamView

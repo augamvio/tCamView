@@ -1,14 +1,25 @@
-# v2.0.0 Windows acceptance tests
+# v2.0.1 Windows acceptance tests
 
 Compile checks do not replace Windows runtime tests. Exit other viewer instances before testing unless testing multiple windows. Test normal and `--debug` launches of the same binary on Windows 11 x64.
 
+## v2.0.1 focused acceptance checks
+
+- Start with a visible camera frame, open the right-click menu over the client area, choose Copy visible screen area [S], wait for capture and paste into Paint. Repeat at least 20 times with Windows menu fade enabled; there must be no popup ghost. Compare keyboard S, all window styles, opacity, and clipboard view. Reopen the popup during the settling period; capture must wait until it closes and settles. Check closing while capture is pending and repeated S/menu commands. The screen still intentionally includes overlapping applications/background.
+- Verify D with Screen still excludes countdown and success flash, including a popup open at countdown completion. D with Camera image and I/Ctrl+C are unchanged.
+- In a disposable Windows profile or after backing up settings, set nondefault window/flip/scaling/camera settings and Save OFF; close all windows and run `tCamView.exe -r`. Verify defaults, fresh save-policy epoch with saving ON, old camera mode/recovery records removed, unrelated files and diagnostic logs retained. New camera attempts may immediately create new recovery markers. Close normally, verify newly verified profiles and changed settings can be saved. Repeat with `--reset-settings` and `-r --debug`.
+- Attempt `-r` while another viewer or capture worker is active; expect a clear refusal and unchanged saved data. Try two concurrent launches, including a reset launch, and confirm no partial startup settings are loaded. Verify menu Reset to Defaults still applies only next launch and suppresses stale commits. Test invalid command-line options and `--debug --log FILE` as before.
+
+- Choose Preferences → Minimum opacity → 1%. Check Left Arrow and Opacity Control → 1% (alpha 1), right-click/drag, Up/Down and Right Arrow recovery. Confirm 0% is not offered, raising the minimum clamps the current opacity, and 10/20/30% behavior is unchanged. With Save ON, close at 1% in camera view and reopen; verify recovery via Right Arrow or `-r`. Reset must restore minimum 20% and opacity 100%.
+
 ## Viewer and capture behavior
 
-- Preferences → Capture delay 3/5/10 seconds, default source Camera image. D copies the original pixels at negotiated capture size; Ctrl+C and S unchanged. Choose Screen, D, then paste into Paint/PowerPoint: actual client-area rectangle, no countdown or success flash. Repeat at different opacity, crop, picture-size modes, flips, and normal/ellipse/rounded/rectangle modes. Overlapping windows/background may appear in screen capture. Confirm switching source during an active countdown affects the *next* D only; close during countdown cancels it.
+- Preferences → Capture delay 3/5/10 seconds, default source Camera image. D copies the original pixels at negotiated capture size; Ctrl+C unchanged; S copies the visible screen area. Choose Screen, D, then paste into Paint/PowerPoint: actual client-area rectangle, no countdown or success flash. Repeat at different opacity, crop, picture-size modes, flips, and normal/ellipse/rounded/rectangle modes. Overlapping windows/background may appear in screen capture. Confirm switching source during an active countdown affects the *next* D only; close during countdown cancels it.
 - In each borderless style, drag left/right/top/bottom and diagonal curved/straight boundary. Cursor should match direction; opposite edge/corner stays fixed. Shift maintains starting ratio (edge drag centers other axis). Interior moves, right-click menu works, P/M still proportional, N returns to normal, F toggles fullscreen. Verify minimum/maximum sizes, cross-monitor negative positions, higher DPI, opacity changes, drag cancellation, no visible resize border, no abnormal flicker. Test live video and clipboard still image. Check shape regions follow new size, no crop distortion beyond selected picture mode.
 - Save ON: choose Screen in Primary, close/reopen, confirm selection. OFF: change source/window/mode, close/reopen, confirm previous values preserved. Reset restores Camera image next launch. Legacy settings lacking field default to Camera image.
 
 ## Display and fullscreen regression
+
+- Test camera H, V and H+V flips at 160×120 and 640×480, at 1:1, enlargement and reduction, with Fast/Moderate/High and all picture size modes. Repeat with zoom/crop and window resizing. Check all four image edges for unintended black lines or clipped pixels (use a contrasting edge pattern if available). Verify I/Ctrl+C, S and clipboard preview remain unchanged.
 
 - With camera Alt.Stretch, crop and both flips enabled, paste a nonsymmetric image. Clipboard entry starts in Stretch; all four picture modes work independently. Changing clipboard mode or pasting another image must not alter the camera mode. Copy with I/Ctrl+C or D (Camera image): original image, no camera flips or crop. Resume with Space: the retained still must remain unchanged until a camera frame arrives; camera mode, crop and flips then return. Verify the title includes `clipboard` only while a clipboard image is displayed, even when the modes match. Repeat paste during camera resume and with no camera connected.
 - Compare Fast, Moderate and High with detailed images at 1:1, enlargement, reduction and mixed-axis scaling. Verify both camera and clipboard, all picture modes, immediate repaint, saved preference, OFF behavior and Moderate default after reset. Record CPU use on representative camera modes.
@@ -37,7 +48,7 @@ Compile checks do not replace Windows runtime tests. Exit other viewer instances
 - Try mode selection after refresh and reopen, including 30 vs 29.97; a changed capability index must not open a different mode. Verify rollback, profiles, and ordinary USB bandwidth errors.
 - Measure startup time on representative cameras. The additional driver queries use the existing isolated worker deadline; hardware behavior is not established by compilation.
 
-## v2.0.0 installer migration
+## v2.0.1 installer migration
 
 - Build the supplied script with Inno Setup 6.3 or later (e.g., 7.1.1) on Windows, without SetupIconFile. Verify the application retains its webcam icon.
 - Clean install: desktop shortcut initially checked; opt-out works. Upgrade an existing v2.x installation: prior task choice reused, same AppId and settings preserved. Check installed app entry and shortcuts.
